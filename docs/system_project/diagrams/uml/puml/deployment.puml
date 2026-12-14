@@ -1,0 +1,23 @@
+@startuml
+!pragma layout smetana
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+node "Рабочая станция" {
+  artifact "Браузер" as browser
+}
+node "Сервер приложения" {
+  node "Python 3.12 · Django 5.2" {
+    artifact "Веб-приложение\nfactory, production" as app
+    artifact "Расчётное ядро" as core
+    artifact "Экономика\ncosts.py, economics.py" as eco
+  }
+}
+node "Сервер данных" {
+  database "PostgreSQL" as db
+}
+browser --> app : HTTPS
+app --> core : вызов Python
+core --> eco : импорт
+app --> db : SQL через psycopg
+@enduml

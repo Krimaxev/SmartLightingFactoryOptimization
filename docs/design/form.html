@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Планирование выпуска · Светоцех</title>
+<style>:root{--ink:#172944;--muted:#52647c;--hair:#dbe2eb;--blue:#244cd5;--light:#eff4ff;--green:#007562;--amber:#a14908}
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{background:white;border-bottom:1px solid var(--hair)}nav,main{max-width:1180px;margin:auto;padding:0 28px}
+main{padding-block:34px 70px}nav,.row,.links,.profile,.brand,.legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav{min-height:70px;gap:40px}.row{justify-content:space-between}.links{align-self:stretch;gap:25px}.links a{height:100%;display:flex;align-items:center;border-bottom:3px solid transparent;color:var(--muted);padding:11px 0 8px}
+.links a[aria-current]{border-color:var(--blue);color:var(--blue)}.profile{margin-left:auto}.brand{gap:10px;font-size:21px;color:var(--ink);font-weight:750;letter-spacing:-.7px}
+a{color:var(--blue);text-decoration:none;font-weight:600}a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,34px);line-height:1.2;letter-spacing:-1px}h2{font-size:20px;letter-spacing:-.4px;margin-bottom:12px}h3{font-size:16px}
+p{margin-top:7px;color:var(--muted)}small,.muted{color:var(--muted);font-size:13px}
+button,input,select,.btn{font:inherit;padding:10px 13px;border:1px solid #c7d1e0;border-radius:8px;max-width:100%;color:var(--ink);background:white}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:var(--blue);color:white;border-color:transparent;font-weight:600}
+button:hover,.btn:hover{filter:brightness(.93);text-decoration:none}.ghost{color:var(--ink);border-color:var(--hair);background:white}
+.profile button{padding:6px 12px}.profile span{font-weight:600}
+:focus-visible{outline:3px solid #7d9fff;outline-offset:2px}
+section,.card{background:white;border:1px solid var(--hair);border-radius:14px;padding:22px;min-width:0;margin-top:18px}
+.items,.fields,.layout{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))}
+.fields{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}
+.layout{grid-template-columns:minmax(0,1fr) 316px;gap:22px;align-items:start}
+aside{position:sticky;top:10px}aside button{width:100%;margin-top:18px}
+label{display:block;font-weight:550;margin-bottom:6px;font-size:14px}input,select{width:100%;min-height:44px}
+strong{font-size:clamp(21px,2.2vw,28px);line-height:1.25;display:block;margin:10px 0;letter-spacing:-.6px}
+.scroll{overflow:auto;max-width:100%}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;padding:12px 10px}
+th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--muted);background:#f5f7fb}tr+tr,tbody{border-top:1px solid #e8edf4}tbody tr:hover{background:#f8faff}
+.login{max-width:430px;margin:9vh auto;padding:32px}.login p{margin:20px 0}.login button{width:100%}
+.errorlist,.warn{color:#903808;background:#fff2df;padding:12px;list-style:none;border-radius:8px;margin:12px 0}
+summary{cursor:pointer;font-weight:650;color:var(--blue)}details{margin-top:16px}details[open] summary{margin-bottom:14px}
+fieldset{border:0;padding:0;margin:0;min-width:0}.strip{padding:16px 20px;border-radius:10px;background:#e4f4ef;color:#075b50;margin-top:18px}
+.metric{border-top:3px solid var(--blue)}.metric:nth-child(2){border-top-color:var(--green)}.metric:nth-child(3){border-top-color:var(--amber)}
+.num{font-size:13px;letter-spacing:.07em;color:var(--blue);font-weight:700;margin-right:10px}.split{display:flex;justify-content:space-between;gap:8px;margin:10px 0;align-items:baseline}
+hr{border:none;border-top:1px solid var(--hair);margin:18px 0}.single{margin-top:16px}.actions{display:flex;flex-wrap:wrap;gap:8px}
+.toggles{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:#eef2f8;border-radius:10px}.toggles button{padding:7px 12px;color:var(--muted);background:none;font-size:14px}
+.toggles button[aria-pressed=true]{color:var(--blue);background:white;box-shadow:0 1px 4px #1729441c}
+.legend{margin-top:18px;font-size:13px}.dot{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px}
+#plot{min-width:550px;display:block;width:100%}#plot text{fill:var(--muted);font:14px system-ui}
+#plot g[data-week]{cursor:pointer}.detail{background:#f4f7fc;padding:14px;border-radius:10px;display:flex;gap:10px 28px;flex-wrap:wrap}
+.detail b{color:var(--ink)}.loss{color:var(--amber);font-weight:700}meter{width:80px;margin:0 7px}.badge{display:inline-block;padding:3px 8px;background:var(--light);color:var(--blue);border-radius:5px;font-weight:650;font-size:13px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{position:static}nav{gap:8px 18px}.links{order:3;flex-basis:100%;gap:16px;overflow:auto;flex-wrap:nowrap}nav{padding-top:12px}}
+@media(max-width:590px){main,nav{padding-inline:14px}section,.card{padding:15px}.fields{grid-template-columns:1fr}.profile{gap:7px}.profile span{max-width:74px;overflow:hidden}.row{gap:12px}.items{gap:0}.brand{font-size:18px}main{padding-top:22px}th,td{padding:10px 7px}}
+@media print{header,.actions,.toggles,button{display:none}main,section{padding:0}section{break-inside:avoid}.scroll{overflow:visible}table{font-size:11px}body{background:white}}
+</style></head>
+<body>
+<main><small>Учебный пример · локальный просмотр</small>
+<div class="row"><h1>Планирование выпуска</h1></div>
+
+<p>Сравните затраты на выпуск при допустимом дефиците и при полном покрытии спроса.</p>
+
+
+<div class="layout"><div>
+<form method="post" id="parameters"><fieldset disabled>
+
+<section><h2><span class="num">01</span>Горизонт и сценарии</h2>
+<div class="fields"><div><label for="id_horizon">Недель:</label><input type="number" name="horizon" value="12" min="1" max="12" required id="id_horizon"></div>
+<div><label for="id_mode">Критерии:</label><select name="mode" id="id_mode">
+  <option value="compare" selected>Ожидание и гарантия</option>
+
+  <option value="all">Также рассчитать минимакс</option>
+
+</select></div>
+<div><label for="id_peak">Когда возможен пик:</label><select name="peak" id="id_peak">
+  <option value="last" selected>Только в последнюю неделю</option>
+
+  <option value="always">Каждую неделю</option>
+
+</select></div>
+<div><label for="id_path">Показать ход производства:</label><select name="path" id="id_path">
+  <option value="late" selected>Средний спрос, в конце пик</option>
+
+  <option value="middle">Всегда средний</option>
+
+  <option value="low">Всегда низкий</option>
+
+  <option value="max">Максимум каждую неделю</option>
+
+</select></div>
+</div>
+<p><small>Выбранная последовательность спроса определяет, какую ветвь рассчитанной стратегии покажет таблица.</small></p></section>
+<section><h2><span class="num">02</span>Склад и договоры</h2>
+<p>A1 — лампочки, B1 — светильники. Шаг 100 и 50 шт. соответственно. Лимиты остатков — 2 000 и 1 000 шт.</p>
+<div class="fields"><div><label for="id_stock_a">Остаток A1:</label><input type="number" name="stock_a" value="0" min="0" max="2000" step="100" required id="id_stock_a"></div>
+<div><label for="id_stock_b">Остаток B1:</label><input type="number" name="stock_b" value="0" min="0" max="1000" step="50" required id="id_stock_b"></div>
+<div><label for="id_contract_a">Договоры A1:</label><input type="number" name="contract_a" value="2000" min="0" max="6000" step="100" required id="id_contract_a"></div>
+<div><label for="id_contract_b">Договоры B1:</label><input type="number" name="contract_b" value="1000" min="0" max="3000" step="50" required id="id_contract_b"></div>
+</div></section>
+<section><h2><span class="num">03</span>Розничный спрос сверх договоров</h2>
+<p>Укажите количество изделий в неделю для каждого сценария.</p>
+<div class="fields"><div><label for="id_low_a">Низкий A1:</label><input type="number" name="low_a" value="1000" min="0" max="5000" step="100" required id="id_low_a"></div>
+<div><label for="id_low_b">Низкий B1:</label><input type="number" name="low_b" value="300" min="0" max="2000" step="50" required id="id_low_b"></div>
+<div><label for="id_mid_a">Средний A1:</label><input type="number" name="mid_a" value="2000" min="0" max="5000" step="100" required id="id_mid_a"></div>
+<div><label for="id_mid_b">Средний B1:</label><input type="number" name="mid_b" value="600" min="0" max="2000" step="50" required id="id_mid_b"></div>
+<div><label for="id_high_a">Пик A1:</label><input type="number" name="high_a" value="3000" min="0" max="5000" step="100" required id="id_high_a"></div>
+<div><label for="id_high_b">Пик B1:</label><input type="number" name="high_b" value="900" min="0" max="2000" step="50" required id="id_high_b"></div>
+</div>
+<hr><h3>Вероятности спроса</h3><div class="fields"><div><label for="id_low_pct">Низкий, %:</label><input type="number" name="low_pct" value="20" min="1" max="98" required id="id_low_pct"></div>
+<div><label for="id_high_pct">Пик, %:</label><input type="number" name="high_pct" value="20" min="1" max="98" required id="id_high_pct"></div>
+</div>
+<p id="prob" aria-live="polite">Остальная вероятность приходится на средний спрос.</p></section>
+<section><h2><span class="num">04</span>Закупка модулей B1</h2>
+<p>По четыре модуля на светильник. Потребность проверяется после расчёта плана.</p>
+<div class="fields"><div><label for="id_lead">Срок поставки, недель:</label><input type="number" name="lead" value="4" min="0" max="12" step="1" required id="id_lead"></div>
+<div><label for="id_modules">Модули B1 на складе:</label><input type="number" name="modules" value="30000" min="0" max="1000000" step="1" required id="id_modules"></div>
+<div><label for="id_reserve">Страховой запас модулей:</label><input type="number" name="reserve" value="500" min="0" max="1000000" step="1" required id="id_reserve"></div>
+<div><label for="id_arrivals">Поступления по неделям:</label><input type="text" name="arrivals" aria-describedby="id_arrivals_helptext" id="id_arrivals"><small id="id_arrivals_helptext">Через запятую. Пропущенные в конце недели считаются нулевыми.</small></div>
+</div></section>
+</fieldset></form></div>
+<aside>
+<section><h2>Спрос за неделю</h2><small>Договоры и розница, шт.</small>
+<div id="totals" aria-live="polite"></div><hr>
+<p id="timeframe"></p><small>Фонды и нормативы взяты из . Изменения в форме не затронут складские остатки.</small>
+<button disabled form="parameters" id="calculate">Рассчитать и сохранить</button>
+</section>
+<section><h3>Загрузить параметры</h3><p>Подойдёт пример или экспорт прошлого расчёта.</p>
+<details ><summary>Заполнить параметры из JSON</summary>
+<form method="post" enctype="multipart/form-data"><fieldset disabled><input aria-label="Файл параметров" type="file" name="settings" required accept=".json">
+<button name="preview" value="1" class="ghost">Заполнить форму</button></fieldset></form></details></section>
+</aside></div>
+<script>
+const form=document.getElementById('parameters'), calc=document.getElementById('calculate');
+function update(){
+ const v=k=>Number(form.elements[k].value), fmt=n=>n.toLocaleString('ru-RU');
+ const mid=100-v('low_pct')-v('high_pct');
+ const prob=document.getElementById('prob');
+ prob.textContent=mid<1?'Оставьте хотя бы 1% для среднего спроса.':'Средний спрос — '+mid+'%'+(form.elements.peak.value==='last'&&v('horizon')>1?' в конце и '+(100-v('low_pct'))+'% в остальные недели.':'.');
+ prob.classList.toggle('loss',mid<1);
+ document.getElementById('totals').innerHTML='<div class="split muted"><span>Сценарий</span><span>A1 / B1</span></div>'+['low','mid','high'].map((key,i)=>'<div class="split"><span>'+['Низкий','Средний','Пик'][i]+'</span><b>'+['a','b'].map(code=>fmt(v('contract_'+code)+v(key+'_'+code))).join(' / ')+'</b></div>').join('');
+ document.getElementById('timeframe').textContent='Горизонт — '+v('horizon')+' нед.';
+}
+form.addEventListener('input',update);update();
+form.onsubmit=()=>{calc.disabled=true;calc.textContent='Идёт расчёт…'};
+window.addEventListener('pageshow',()=>{calc.disabled=true;calc.textContent='Рассчитать и сохранить';update()});
+</script>
+
+</main></body></html>

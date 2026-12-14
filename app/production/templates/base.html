@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Производство{% endblock %} · Светоцех</title>
+<style>{% include "production/style.css" %}</style></head>
+<body><header><nav>
+<a href="/" class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#244cd5" rx="9"/><path d="M7 17h18M10 22h12M13 26h6M16 5v8M6 9l5 5M26 9l-5 5" stroke="white" stroke-width="2.3" stroke-linecap="round"/></svg>Светоцех</a>
+{% if user.is_authenticated %}
+<div class="links">
+{% with here=request.resolver_match.url_name %}
+<a href="{% url 'dashboard' %}" {% if here == 'dashboard' %}aria-current="page"{% endif %}>Цех</a>
+<a href="{% url 'planning' %}" {% if here == 'planning' or here == 'copy' %}aria-current="page"{% endif %}>Планирование</a>
+<a href="{% url 'history' %}" {% if here == 'history' or here == 'result' %}aria-current="page"{% endif %}>История</a>
+{% if user.is_staff %}<a href="{% url 'admin:index' %}">Управление</a>{% endif %}
+{% endwith %}</div>
+<form class="profile" method="post" action="{% url 'logout' %}">{% csrf_token %}<span>{{ user.username }}</span><button class="ghost">Выйти</button></form>
+{% endif %}</nav></header>
+<main>{% block content %}{% endblock %}</main></body></html>

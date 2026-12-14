@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Планирование выпуска{% endblock %}
+{% block content %}
+<div class="row"><h1>Планирование выпуска</h1><a href="{% url 'history' %}">История расчётов →</a></div>
+{% if missing %}Добавьте изделия A1 и B1 в справочник цеха.{% else %}
+<p>Сравните затраты на выпуск при допустимом дефиците и при полном покрытии спроса.</p>
+{% if copy_id %}<div class="strip">Копия расчёта № {{ copy_id }}. Измените параметры и сохраните новый результат. Исходный расчёт останется в истории.</div>{% endif %}
+{% if upload_error %}<p class="warn">{{ upload_error }}</p>{% endif %}
+<div class="layout"><div>
+<form method="post" id="parameters">{% csrf_token %}
+{% if form.errors %}<div class="warn" role="alert">Исправьте параметры расчёта. {{ form.non_field_errors }}</div>{% endif %}
+<section><h2><span class="num">01</span>Горизонт и сценарии</h2>
+<div class="fields">{% include "production/field.html" with f=form.horizon %}{% include "production/field.html" with f=form.mode %}{% include "production/field.html" with f=form.peak %}{% include "production/field.html" with f=form.path %}</div>
+<p><small>Выбранная последовательность спроса определяет, какую ветвь рассчитанной стратегии покажет таблица.</small></p></section>
+<section><h2><span class="num">02</span>Склад и договоры</h2>
+<p>A1 — лампочки, B1 — светильники. Шаг 100 и 50 шт. соответственно. Лимиты остатков — 2 000 и 1 000 шт.</p>
+<div class="fields">{% include "production/field.html" with f=form.stock_a %}{% include "production/field.html" with f=form.stock_b %}{% include "production/field.html" with f=form.contract_a %}{% include "production/field.html" with f=form.contract_b %}</div></section>
+<section><h2><span class="num">03</span>Розничный спрос сверх договоров</h2>
+<p>Укажите количество изделий в неделю для каждого сценария.</p>
+<div class="fields">{% include "production/field.html" with f=form.low_a %}{% include "production/field.html" with f=form.low_b %}{% include "production/field.html" with f=form.mid_a %}{% include "production/field.html" with f=form.mid_b %}{% include "production/field.html" with f=form.high_a %}{% include "production/field.html" with f=form.high_b %}</div>
+<hr><h3>Вероятности спроса</h3><div class="fields">{% include "production/field.html" with f=form.low_pct %}{% include "production/field.html" with f=form.high_pct %}</div>
+<p id="prob" aria-live="polite">Остальная вероятность приходится на средний спрос.</p></section>
+<section><h2><span class="num">04</span>Закупка модулей B1</h2>
+<p>По четыре модуля на светильник. Потребность проверяется после расчёта плана.</p>
+<div class="fields">{% include "production/field.html" with f=form.lead %}{% include "production/field.html" with f=form.modules %}{% include "production/field.html" with f=form.reserve %}{% include "production/field.html" with f=form.arrivals %}</div></section>
+</form></div>
+<aside>
+<section><h2>Спрос за неделю</h2><small>Договоры и розница, шт.</small>
+<div id="totals" aria-live="polite"></div><hr>
+<p id="timeframe"></p><small>Фонды и нормативы взяты из <a href="/">справочника цеха</a>. Изменения в форме не затронут складские остатки.</small>
+<button form="parameters" id="calculate">Рассчитать и сохранить</button>
+</section>
+<section><h3>Загрузить параметры</h3><p>Подойдёт пример или экспорт прошлого расчёта.</p>
+<details {% if upload_error %}open{% endif %}><summary>Заполнить параметры из JSON</summary>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}<input aria-label="Файл параметров" type="file" name="settings" required accept=".json">
+<button name="preview" value="1" class="ghost">Заполнить форму</button></form></details></section>
+</aside></div>
+<script>
+const form=document.getElementById('parameters'), calc=document.getElementById('calculate');
+function update(){
+ const v=k=>Number(form.elements[k].value), fmt=n=>n.toLocaleString('ru-RU');
+ const mid=100-v('low_pct')-v('high_pct');
+ const prob=document.getElementById('prob');
+ prob.textContent=mid<1?'Оставьте хотя бы 1% для среднего спроса.':'Средний спрос — '+mid+'%'+(form.elements.peak.value==='last'&&v('horizon')>1?' в конце и '+(100-v('low_pct'))+'% в остальные недели.':'.');
+ prob.classList.toggle('loss',mid<1);
+ document.getElementById('totals').innerHTML='<div class="split muted"><span>Сценарий</span><span>A1 / B1</span></div>'+['low','mid','high'].map((key,i)=>'<div class="split"><span>'+['Низкий','Средний','Пик'][i]+'</span><b>'+['a','b'].map(code=>fmt(v('contract_'+code)+v(key+'_'+code))).join(' / ')+'</b></div>').join('');
+ document.getElementById('timeframe').textContent='Горизонт — '+v('horizon')+' нед.';
+}
+form.addEventListener('input',update);update();
+form.onsubmit=()=>{calc.disabled=true;calc.textContent='Идёт расчёт…'};
+window.addEventListener('pageshow',()=>{calc.disabled=false;calc.textContent='Рассчитать и сохранить';update()});
+</script>
+{% endif %}
+{% endblock %}

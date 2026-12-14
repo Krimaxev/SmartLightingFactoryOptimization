@@ -1,0 +1,28 @@
+@startuml
+!pragma layout smetana
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+actor "Аналитик" as analyst
+actor "Планировщик" as planner
+rectangle "Планирование выпуска" {
+  usecase "Просмотреть остатки\nи нормы" as catalog
+  usecase "Загрузить исходные данные" as load
+  usecase "Проверить поля\nи вероятности" as validate
+  usecase "Рассчитать варианты выпуска" as run
+  usecase "Проверить снабжение" as supply
+  usecase "Разобрать причины дефицита" as risk
+  usecase "Сравнить планы по отчёту" as compare
+  usecase "Просмотреть график закупок" as purchases
+}
+analyst -- catalog
+planner -- catalog
+analyst -- load
+analyst -- run
+analyst -- risk
+load ..> validate : <<include>>
+run ..> supply : <<include>>
+planner -- compare
+planner -- purchases
+planner -- risk
+@enduml

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row"><h1>Производственные данные</h1><a class="btn" href="/planning/">Рассчитать план</a></div><p>Нормативы участков и остатки, которые используются при новом расчёте.</p><hr>
+<h2>Остатки готовой продукции</h2>
+<div class="items">{% for product in products %}
+<section><span class="badge">{{ product.code }}</span> · {{ product.name }}<strong>{{ product.stock }} шт.</strong></section>
+{% empty %}<p>Справочник изделий пока пуст.</p>{% endfor %}</div>
+<hr><h2>Мощности и нормы времени</h2>
+{% if rows %}<section class="scroll"><table><thead><tr><th>Участок</th><th>Минут в неделю</th>
+{% for product in products %}<th>{{ product.code }}, мин/шт.</th>{% endfor %}</tr></thead>
+<tbody>{% for center,rates in rows %}<tr><td>{{ center.name }}</td><td>{{ center.capacity }}</td>
+{% for rate in rates %}<td>{{ rate|default_if_none:"—" }}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></section><p><small>Прочерк означает, что для изделия на этом участке нет назначенной операции.</small></p>
+{% else %}<p>Участки ещё не добавлены.</p>{% endif %}
+{% endblock %}

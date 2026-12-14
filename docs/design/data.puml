@@ -1,0 +1,42 @@
+@startuml
+!pragma layout smetana
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+entity "Изделие" as product {
+  * id : bigint <<PK>>
+  --
+  code : varchar <<unique>>
+  name : varchar
+  stock : integer
+}
+entity "Участок" as center {
+  * id : bigint <<PK>>
+  --
+  name : varchar <<unique>>
+  capacity : integer
+}
+entity "Норма времени" as rate {
+  * id : bigint <<PK>>
+  --
+  product_id : bigint <<FK>>
+  center_id : bigint <<FK>>
+  minutes : decimal
+}
+entity "Пользователь Django" as account {
+  * id : integer <<PK>>
+  --
+  username : varchar
+}
+entity "Расчёт" as run {
+  * id : bigint <<PK>>
+  --
+  author_id : integer <<FK>>
+  created : timestamptz
+  inputs : jsonb
+  result : jsonb
+}
+product ||--o{ rate
+center ||--o{ rate
+account ||--o{ run
+@enduml

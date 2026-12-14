@@ -1,0 +1,22 @@
+{
+  "lead": 4,
+  "mode": "all",
+  "path": "late",
+  "peak": "last",
+  "low_a": 1000,
+  "low_b": 300,
+  "mid_a": 2000,
+  "mid_b": 600,
+  "high_a": 3000,
+  "high_b": 900,
+  "horizon": 12,
+  "low_pct": 20,
+  "modules": 30000,
+  "reserve": 500,
+  "stock_a": 0,
+  "stock_b": 0,
+  "arrivals": [],
+  "high_pct": 20,
+  "contract_a": 2000,
+  "contract_b": 1000
+}

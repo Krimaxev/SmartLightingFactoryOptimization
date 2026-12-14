@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row"><h1>Расчёт № {{ run.pk }}</h1><div class="actions">
+<a class="btn ghost" href="{% url 'export' run.pk %}">Скачать JSON</a>
+<a class="btn" href="{% url 'copy' run.pk %}">Изменить параметры</a></div></div>
+<p>{{ run.created|date:"d.m.Y H:i" }} · {{ run.inputs.form.horizon }} нед. · {{ labels.path }}</p>
+<details><summary>Исходные данные</summary><section class="scroll">
+<p>Пик возможен · {{ labels.peak|lower }}. Договоры — {{ run.inputs.form.contract_a }} A1 и {{ run.inputs.form.contract_b }} B1 в неделю.</p>
+<p>Начальные остатки — {{ run.inputs.form.stock_a }} A1 и {{ run.inputs.form.stock_b }} B1. Модули B1 — {{ run.inputs.form.modules }} шт., резерв — {{ run.inputs.form.reserve }} шт.</p>
+<table><tr><th>Спрос с договорами</th><th>A1</th><th>B1</th><th>Вероятность в последнюю неделю</th></tr>
+{% with last=run.inputs.problem.weeks|last %}{% for prob,pair in last.demand %}<tr><td>{{ forloop.counter }}</td><td>{{ pair.0 }}</td><td>{{ pair.1 }}</td><td>{{ prob }}</td></tr>{% endfor %}{% endwith %}</table>
+</section></details>
+<div class="items">{% for r in report.runs %}<section class="metric"><b>{{ r.label }}</b>
+{% if r.feasible %}<strong>{{ r.cost|floatformat:"2g" }} ₽</strong>
+<small>{% if r.minimax %}Максимальные затраты{% else %}Ожидаемые затраты{% endif %}</small>
+{% else %}<p class="warn">{{ r.reason }}</p>{% endif %}</section>{% endfor %}</div>
+{% if report.delta != None %}<div class="strip"><b>Цена гарантии по мощностям — {{ report.delta|floatformat:"2g" }} ₽{% if report.percent != None %} ({{ report.percent|floatformat:3 }}%){% endif %}</b></div>
+{% else %}<p>Цена гарантии не определена. Оба плана должны быть выполнимы.</p>{% endif %}
+{% include "production/chart.html" %}
+<p>В суммы включены выпуск, хранение и потери продаж. Минимакс допускает дефицит розницы. Таблицы показывают одну ветвь спроса. В парах первым указано A1, вторым B1.</p>
+{% for r in report.runs %}
+<section class="scroll"><h2>{{ r.label }}</h2><small>Проверено вариантов — {{ r.checks }} · Время решения — {{ r.seconds }} с</small>
+{% if r.feasible %}
+{% if r.supply_risk %}<p class="warn">Срок заказа прошёл. В таблице закупок выделены недели с риском нехватки модулей или страхового запаса.</p>{% endif %}
+<table><thead><tr><th>Нед.</th><th>Выпуск</th><th>Спрос</th><th>Остаток</th><th>Дефицит</th><th>Макс. загрузка</th></tr></thead><tbody>
+{% for x in r.rows %}<tr><td>{{ x.week }}</td><td>{{ x.plan.0 }} / {{ x.plan.1 }}</td><td>{{ x.demand.0 }} / {{ x.demand.1 }}</td><td>{{ x.end.0 }} / {{ x.end.1 }}</td><td {% if x.lost.0 or x.lost.1 %}class="loss"{% endif %}>{{ x.lost.0 }} / {{ x.lost.1 }}</td>
+<td>{{ x.peak.name }} <meter min="0" max="100" value="{{ x.peak.pct|stringformat:'f' }}"></meter> {{ x.peak.pct }}%</td></tr>{% endfor %}
+</tbody></table>
+<details><summary>График закупок модулей B1</summary>
+<p>Прогноз для показанной ветви. Заявки с истёкшим сроком не считаются поставками. Отрицательный баланс показывает накопленную нехватку. Пропущенные заявки не суммируются.</p>
+<table><tr><th>Неделя</th><th>Приход по плану</th><th>Расход</th><th>Заказать</th><th>Неделя заказа</th><th>Баланс</th></tr>
+{% for x in r.rows %}<tr><td>{{ x.week }}</td><td>{{ x.incoming }}</td><td>{{ x.used }}</td><td>{{ x.need }}</td><td>{% if not x.need %}—{% elif x.late %}Срок прошёл{% else %}{{ x.order }}{% endif %}</td><td {% if x.late %}class="loss"{% endif %}>{{ x.balance }}</td></tr>{% endfor %}</table></details>
+<details><summary>Загрузка участков по неделям</summary>
+<table><tr><th>Неделя</th><th>Участок</th><th>Использовано, мин</th><th>Фонд, мин</th><th>Загрузка</th></tr>
+{% for x in r.rows %}{% for l in x.loads %}<tr><td>{{ x.week }}</td><td>{{ l.name }}</td><td>{{ l.minutes }}</td><td>{{ l.capacity }}</td><td>{% if l.capacity %}{{ l.pct }}%{% else %}Недоступен{% endif %}</td></tr>{% endfor %}{% endfor %}</table></details>
+{% endif %}</section>{% endfor %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}История расчётов{% endblock %}
+{% block content %}
+<div class="row"><h1>История расчётов</h1><a class="btn" href="{% url 'planning' %}">Новый расчёт</a></div>
+<p>Здесь видны только ваши запуски. Копия откроется с сохранёнными параметрами и текущими нормативами цеха.</p>
+<section>
+{% if page.object_list %}
+<div class="scroll"><table><thead><tr><th>Расчёт</th><th>Недель</th><th>Пик спроса</th><th>Базовый план</th><th>Доплата за гарантию</th><th>Действие</th></tr></thead>
+<tbody>{% for item in page %}<tr>
+<td><a href="{% url 'result' item.pk %}">№ {{ item.pk }} · {{ item.created|date:"d.m.Y H:i" }}</a></td>
+<td>{{ item.inputs__form__horizon }}</td><td>{% if item.inputs__form__peak == "last" %}В конце{% else %}В любую неделю{% endif %}</td>
+<td>{% if item.result__runs__0__cost != None %}{{ item.result__runs__0__cost|floatformat:"2g" }} ₽{% else %}Невыполним{% endif %}</td>
+<td>{% if item.result__delta != None %}{{ item.result__delta|floatformat:"2g" }} ₽{% else %}Нет гарантии{% endif %}</td>
+<td><a href="{% url 'copy' item.pk %}">Повторить</a></td></tr>{% endfor %}</tbody></table></div>
+{% if page.has_other_pages %}<hr><div class="row">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Назад</a>{% endif %}Страница {{ page.number }} из {{ page.paginator.num_pages }}{% if page.has_next %}<a href="?page={{ page.next_page_number }}">Далее</a>{% endif %}</div>{% endif %}
+{% else %}<h2>Пока нет расчётов</h2>Выберите параметры выпуска и запустите <a href="{% url 'planning' %}">первый расчёт</a>.{% endif %}
+</section>
+{% endblock %}
