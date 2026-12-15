@@ -65,7 +65,7 @@
             <mxPoint x="330.0" y="307" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="19" parent="1" vertex="1" value="Задать выпуск&#10;для каждой недели" style="rounded=1;arcSize=14;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#111111;strokeWidth=1.5;fontSize=18;fontFamily=Arial;fontColor=#111111;fontStyle=0;align=center;verticalAlign=middle;spacing=0;">
+        <mxCell id="19" parent="1" vertex="1" value="Ввести выпуск&#10;для каждой недели" style="rounded=1;arcSize=14;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#111111;strokeWidth=1.5;fontSize=18;fontFamily=Arial;fontColor=#111111;fontStyle=0;align=center;verticalAlign=middle;spacing=0;">
           <mxGeometry x="465" y="307" width="200" height="86" as="geometry" />
         </mxCell>
         <mxCell id="20" parent="1" edge="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#111111;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" source="17" target="19">
@@ -89,7 +89,7 @@
         <mxCell id="24" parent="1" vertex="1" value="Вычислить загрузку&#10;и расход деталей" style="rounded=1;arcSize=14;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#111111;strokeWidth=1.5;fontSize=18;fontFamily=Arial;fontColor=#111111;fontStyle=0;align=center;verticalAlign=middle;spacing=0;">
           <mxGeometry x="465" y="567" width="200" height="86" as="geometry" />
         </mxCell>
-        <mxCell id="25" parent="1" vertex="1" value="Суммировать затраты&#10;по неделям" style="rounded=1;arcSize=14;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#111111;strokeWidth=1.5;fontSize=18;fontFamily=Arial;fontColor=#111111;fontStyle=0;align=center;verticalAlign=middle;spacing=0;">
+        <mxCell id="25" parent="1" vertex="1" value="Сложить затраты&#10;по неделям" style="rounded=1;arcSize=14;html=0;whiteSpace=wrap;fillColor=#FFFFFF;strokeColor=#111111;strokeWidth=1.5;fontSize=18;fontFamily=Arial;fontColor=#111111;fontStyle=0;align=center;verticalAlign=middle;spacing=0;">
           <mxGeometry x="709" y="567" width="200" height="86" as="geometry" />
         </mxCell>
         <mxCell id="26" parent="1" edge="1" style="edgeStyle=none;rounded=0;endArrow=block;endFill=1;strokeWidth=1.5;strokeColor=#111111;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" source="19" target="24">
@@ -162,7 +162,7 @@
         <mxCell id="40" parent="1" vertex="1" value="" style="shape=note;size=13;fillColor=#ffffff;strokeColor=#111111;strokeWidth=1.5;">
           <mxGeometry x="1024" y="585" width="42" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="41" parent="1" vertex="1" value="Сводная ведомость" style="rounded=0;html=0;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=16;fontFamily=Arial;fontColor=#111111;fontStyle=0;align=center;verticalAlign=middle;spacing=0;">
+        <mxCell id="41" parent="1" vertex="1" value="Сводная таблица" style="rounded=0;html=0;whiteSpace=wrap;fillColor=none;strokeColor=none;strokeWidth=1.5;fontSize=16;fontFamily=Arial;fontColor=#111111;fontStyle=0;align=center;verticalAlign=middle;spacing=0;">
           <mxGeometry x="942.5" y="641" width="205" height="46" as="geometry" />
         </mxCell>
         <mxCell id="42" parent="1" edge="1" style="edgeStyle=none;rounded=0;endArrow=open;dashed=1;dashPattern=1 4;endFill=1;strokeWidth=1.5;strokeColor=#111111;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=0.0;entryY=0.5;entryPerimeter=0;" source="25" target="40">

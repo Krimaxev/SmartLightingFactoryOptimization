@@ -6,18 +6,25 @@ skinparam shadowing false
 node "Рабочая станция" {
   artifact "Браузер" as browser
 }
-node "Сервер приложения" {
+node "Процесс Django" {
   node "Python 3.12 · Django 5.2" {
     artifact "Веб-приложение\nfactory, production" as app
-    artifact "Расчётное ядро" as core
-    artifact "Экономика\ncosts.py, economics.py" as eco
+    artifact "optimization\nБеллман и целочисленная модель" as core
+    artifact "costs.py, economics.py" as eco
+
   }
 }
-node "Сервер данных" {
+node "Служба PostgreSQL" {
   database "PostgreSQL" as db
 }
-browser --> app : HTTPS
+note bottom of db
+  Отдельный запуск demo.py
+  использует временную SQLite
+  вместо службы PostgreSQL.
+end note
+browser --> app : HTTP на localhost
 app --> core : вызов Python
-core --> eco : импорт
+app --> eco : начальные ставки
+
 app --> db : SQL через psycopg
 @enduml

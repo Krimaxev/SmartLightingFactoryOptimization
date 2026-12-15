@@ -1,44 +1,41 @@
 @startuml
 skinparam monochrome true
 skinparam shadowing false
-skinparam sequenceMessageAlign center
 hide footbox
-actor "Аналитик" as user
-participant "Веб-интерфейс" as ui
-participant "Ввод и\nпроверка" as check
-participant "Оркестратор" as flow
-participant "Оптимизатор" as solver
-participant "Расчёт\nзакупок" as supply
-participant "Формирование\nотчёта" as report
-database "PostgreSQL" as files
-user -> ui : Выбрать задачу
-ui -> check : POST после входа
-check -> files : Чтение через Django ORM
-files --> check : Данные недели и сценарии
-alt Ошибка ввода
-  check --> ui : Поле, неделя и причина
-  ui --> user : Исправить данные
-else Данные корректны
-  check -> flow : compare(problem)
-  loop Базовый режим и гарантия
-    flow -> solver : solve(problem, params)
-    solver --> flow : Стратегия или ограничения
-    opt Выпуск допустим по мощности
-      flow -> supply : Сверить детали и сроки
-      supply --> flow : График или нехватка
-    end
-  end
-  alt Оба плана выполнимы
-    flow -> report : Планы и разность затрат
-  else Выполним только базовый план
-    flow -> report : Базовый план и причины дефицита
-  else Договоры невыполнимы
-    flow -> report : Неделя и нехватка ресурсов
-  end
-  report -> files : Сохранить результат и журнал
-  report --> flow : Номер расчёта
-  flow --> check : Статус расчёта
-  check --> ui : Статус и ссылка
-  ui --> user : Показать итог
+actor "Пользователь" as u
+participant "Django\nviews" as v
+participant "Конструктор\nProductionMILP" as b
+participant "Сценарии\nplanning" as p
+participant "IntegerModel" as m
+participant "InventoryDP" as d
+database "PostgreSQL" as db
+u -> v : Отправить форму после входа
+alt Конструктор
+ v -> b : run(решатель, модель)
+ b -> b : Проверить данные и собрать ограничения
+ b -> m : solve(цель, направление)
+ m --> b : Решение
+ b --> v : Выпуск, продажи, запасы
+else Сценарии спроса
+ v -> v : Проверить PlanForm
+ v -> p : compare(данные)
+ p -> db : Получить нормы и мощности
+ db --> p : Участки и операции
+ loop База, гарантия, при выборе также минимакс
+ p -> d : run(решатель, задача, режим)
+ d --> p : Стоимость и стратегия
+ alt Есть решение
+ p -> p : Восстановить путь и проверить все ветви
+ else Нет решения
+ p -> p : Оценить нехватку ресурсов
+ end
+ end
+ p --> v : Условия и сравнение
 end
+v -> db : Сохранить Calculation с автором
+v --> u : Ссылка на результат
+u -> v : Открыть результат
+v -> db : Найти по номеру и автору
+db --> v : Снимок расчёта
+v --> u : Отчёт
 @enduml

@@ -2,42 +2,61 @@
 !pragma layout smetana
 skinparam monochrome true
 skinparam shadowing false
-skinparam classAttributeIconSize 0
 hide empty members
+interface Optimizer <<Protocol>> {
+ solve(problem, params)
+}
+Optimizer <|.. InventoryDP
+Optimizer <|.. ProductionMILP
+package "Сценарии спроса" {
+class Week {
+ contracts
+ demand
+ resources
+}
 class PlanningProblem {
-  +weeks: int
-  +initialStock: Stock
-  +capacity: Matrix
-  +demand: Scenario[]
+ weeks
+ initial
+ limit
+ cost
+ holding
+ penalty
 }
 class SolveParams {
-  +mode: Mode
-  +step: int
-}
-interface Optimizer {
-  +solve(problem: PlanningProblem, params: SolveParams): Result
+ guaranteed
+ step
+ minimax
 }
 class InventoryDP {
-  +solve(problem, params): Result
-  -value(week, stock): float
-}
-class WeeklyLP {
-  +solve(problem, params): Result
+ solve(problem, params)
 }
 class Result {
-  +feasible: bool
-  +expectedCost: float
-  +policy: Map
-  +violations: List
+ expected_cost
+ policy
+ values
+ checks
+ feasible
 }
-class Orchestrator {
-  +compare(problem): Report
+PlanningProblem "1" *-- "1..*" Week
+InventoryDP ..> PlanningProblem : читает
+InventoryDP ..> SolveParams : учитывает
+InventoryDP ..> Result : создаёт
 }
-Orchestrator --> Optimizer : выбирает метод
-Optimizer ..> PlanningProblem : принимает
-Optimizer ..> SolveParams : учитывает
-Optimizer ..> Result : возвращает
-Optimizer <|.. InventoryDP
-Optimizer <|.. WeeklyLP
-InventoryDP --> WeeklyLP : проверяет выпуск
+package "Конструктор" {
+class ProductionMILP {
+ solve(problem, params)
+}
+ProductionMILP ..> IntegerModel : через builder.solve
+class IntegerModel {
+ variable(upper)
+ constrain(lhs, sign, rhs)
+ solve(objective, maximize)
+}
+class Linear {
+ terms
+ constant
+ value(x)
+}
+IntegerModel ..> Linear : выражения
+}
 @enduml

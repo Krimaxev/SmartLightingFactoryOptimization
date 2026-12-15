@@ -21,20 +21,23 @@ entity "Норма времени" as rate {
   --
   product_id : bigint <<FK>>
   center_id : bigint <<FK>>
-  minutes : decimal
+  minutes : decimal(8,2) > 0
+  UNIQUE (center_id, product_id)
 }
 entity "Пользователь Django" as account {
   * id : integer <<PK>>
   --
-  username : varchar
+  username : varchar <<unique>>
+  is_active : boolean
+  is_staff : boolean
 }
 entity "Расчёт" as run {
   * id : bigint <<PK>>
   --
   author_id : integer <<FK>>
   created : timestamptz
-  inputs : jsonb
-  result : jsonb
+  inputs : jsonb (model или form)
+  result : jsonb (снимок результата)
 }
 product ||--o{ rate
 center ||--o{ rate

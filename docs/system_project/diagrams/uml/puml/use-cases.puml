@@ -3,26 +3,21 @@
 left to right direction
 skinparam monochrome true
 skinparam shadowing false
-actor "Аналитик" as analyst
-actor "Планировщик" as planner
-rectangle "Планирование выпуска" {
-  usecase "Просмотреть остатки\nи нормы" as catalog
-  usecase "Загрузить исходные данные" as load
-  usecase "Проверить поля\nи вероятности" as validate
-  usecase "Рассчитать варианты выпуска" as run
-  usecase "Проверить снабжение" as supply
-  usecase "Разобрать причины дефицита" as risk
-  usecase "Сравнить планы по отчёту" as compare
-  usecase "Просмотреть график закупок" as purchases
+actor "Аналитик или\nпланировщик" as u
+actor "Редактор цеха" as e
+actor "Оператор учётных\nзаписей" as a
+rectangle "Светоцех" {
+ usecase "Задать цель и ограничения\nв конструкторе" as model
+ usecase "Сравнить стратегии\nпри случайном спросе" as demand
+ usecase "Повторить, выгрузить или\nудалить свой расчёт" as history
+ usecase "Сравнить план с данными цеха" as factory
+ usecase "Изменить остатки, мощности\nи нормы" as edit
+ usecase "Создать, изменить или отключить\nобычную учётную запись" as users
 }
-analyst -- catalog
-planner -- catalog
-analyst -- load
-analyst -- run
-analyst -- risk
-load ..> validate : <<include>>
-run ..> supply : <<include>>
-planner -- compare
-planner -- purchases
-planner -- risk
+u -- model
+u -- demand
+u -- history
+u -- factory
+e -- edit
+a -- users
 @enduml
