@@ -93,6 +93,32 @@ def modules(data, rows):
         # Отрицательный баланс показывает накопленную нехватку к данной неделе.
 
 
+def supply_envelope(problem, policy, data):
+    """Максимальный накопленный расход по всем достижимым историям.
+
+    При равных остатках политика выбирает одинаковый выпуск. Для проверки
+    худшего баланса достаточно сохранить наибольший расход до этого состояния.
+    Новые, ещё не подтверждённые заказы в доступный запас не включаются.
+    """
+    used = {problem.initial: 0}
+    available = data["modules"] - data["reserve"]
+    report = []
+    for t, week in enumerate(problem.weeks):
+        if t < len(data["arrivals"]):
+            available += data["arrivals"][t]
+        following = {}
+        for (a, b), previous in used.items():
+            x, y = policy[t][a, b]
+            total = previous + 4*y
+            for _, (da, db) in week.demand:
+                end = max(0, a+x-da), max(0, b+y-db)
+                following[end] = max(following.get(end, 0), total)
+        used = following
+        peak = max(used.values())
+        report.append(dict(week=t+1, used=peak, margin=available-peak))
+    return report
+
+
 def compare(data):
     problem, names, path = prepare(data)
     modes = [("Базовый", False, False), ("Без дефицита", True, False)]
@@ -145,6 +171,9 @@ def compare(data):
                 )
             )
         modules(data, run["rows"])
+        envelope = supply_envelope(problem, r.policy, data)
+        run["module_limits"] = envelope
+        run["first_gap"] = next((row["week"] for row in envelope if row["margin"] < 0), None)
         run["supply_risk"] = any(row["late"] for row in run["rows"])
         run["policy"] = [
             {f"{a},{b}": x for (a, b), x in week.items()} for week in r.policy

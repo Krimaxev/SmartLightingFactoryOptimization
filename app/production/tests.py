@@ -229,3 +229,22 @@ class BuilderTests(TestCase):
         self.client.force_login(other)
         for path in [url, url+"export/", url+"copy/", f"/model/{saved.pk}/"]:
             self.assertEqual(self.client.get(path).status_code,404)
+
+
+class SupplyTests(TestCase):
+    def test_envelope_matches_every_path(self):
+        from itertools import product
+        from optimization.examples import small
+        from optimization.bellman import InventoryDP, restore
+        from .planning import supply_envelope
+        from dataclasses import replace
+        p = small()
+        w = replace(p.weeks[0], demand=((.5, (0, 0)), (.5, (0, 1))))
+        p = replace(p, weeks=(w, w, p.weeks[-1]))
+        r = InventoryDP().solve(p)
+        paths = [restore(p, r, path) for path in product(range(2), repeat=3)]
+        envelope = supply_envelope(p, r.policy, dict(modules=4, arrivals=[0, 4], reserve=1))
+        for t, row in enumerate(envelope, 1):
+            worst = max(sum(4*q[1][1] for q in path[:t]) for path in paths)
+            self.assertEqual(row["used"], worst)
+            self.assertEqual(row["margin"], (3 if t == 1 else 7) - worst)

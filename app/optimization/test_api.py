@@ -27,3 +27,11 @@ class MethodTests(TestCase):
                 return problem, params
         self.assertEqual(run(Echo(), 1, 2), (1, 2))
         self.assertEqual(solve_scenarios(small(), SolveParams()).expected_cost, 38)
+
+    def test_quality(self):
+        from .quality import accepted
+        model = {"name": "B1", "materials": [{"initial": 30000}]}
+        self.assertEqual(accepted(model, 5)["materials"][0]["initial"], 28500)
+        self.assertEqual(model["materials"][0]["initial"], 30000)
+        with self.assertRaises(ValueError):
+            accepted(model, 101)
