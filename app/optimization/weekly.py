@@ -12,19 +12,38 @@ def bounds(week, limit, guaranteed):
     return lower, upper
 
 
+def simplex_column(rows):
+    """max y при y >= 0 и v*y <= free. Строки в точной арифметике.
+
+    Словарь начального базиса: slack_i = free_i - v_i*y.
+    Входит y. При единственной небазисной переменной достаточно одного
+    поворота, после него в цели остаётся неположительная оценка.
+    """
+    if any(free < 0 for v, free in rows):
+        return None
+    leaving = min((i for i, (v, _) in enumerate(rows) if v > 0),
+                  key=lambda i: rows[i][1] / rows[i][0])
+    pivot, rhs = rows[leaving]
+    # y = rhs / pivot - slack_leaving / pivot. Подставляем в остальные
+    # строки. При нулевом свободном члене возможен вырожденный поворот.
+    value, reduced_cost = rhs / pivot, -1 / pivot
+    residuals = [free - v * value for v, free in rows]
+    if min(residuals) < 0 or reduced_cost > 0:
+        raise ArithmeticError("Нарушена допустимость недельного базиса")
+    return value
+
+
 def frontier(week, step, upper):
-    """Для каждого выпуска A1 решаем max x_B при ограничениях участков."""
+    """Для фиксированного A1 решаем недельное ЛП и округляем B1 вниз."""
     da, db = step
-    rows = [tuple(Fraction(str(v)) for v in row) for row in week.resources]
-    for a in range(0, upper[0]+1, da):
-        b = upper[1]
-        for u, v, capacity in rows:
-            free = capacity - u*a
-            if free < 0:
-                return  # для всех больших a тот же участок также перегружен
-            if v:
-                b = min(b, free // (v*db) * db)
-        yield a, b
+    rates = [tuple(Fraction(str(v)) for v in row) for row in week.resources]
+    for a in range(0, upper[0] + 1, da):
+        rows = [(v, capacity - u*a) for u, v, capacity in rates]
+        rows.append((Fraction(1), Fraction(upper[1])))
+        limit = simplex_column(rows)
+        if limit is None:
+            return
+        yield a, limit // db * db
 
 
 def continuous_lp(problem, guaranteed=False):
