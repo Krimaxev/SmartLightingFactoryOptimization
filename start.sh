@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 umask 077
 mkdir -p .local
 if [ ! -x .venv/bin/python ]; then python3 -m venv .venv; fi
-if ! .venv/bin/python -c 'import django, psycopg' 2>/dev/null; then
+if ! .venv/bin/python -c 'import django, psycopg, numpy' 2>/dev/null; then
     .venv/bin/python -m pip install -r requirements.txt
 fi
 if [ ! -s .local/secret ]; then

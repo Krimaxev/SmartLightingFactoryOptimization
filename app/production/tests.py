@@ -104,12 +104,12 @@ class EditorTests(TestCase):
         call_command("seed_factory")
         user = User.objects.create_user("editor", password="for-test-only")
         call_command("grant_editor", user.username)
-        response = self.client.post("/admin/login/", {
-            "username": user.username, "password": "for-test-only", "next": "/admin/",
-        })
-        self.assertRedirects(response, "/admin/")
+        user.refresh_from_db()
+        self.assertFalse(user.is_staff)
+        self.client.force_login(user)
+        self.assertContains(self.client.get("/"), "/factory/product/new/")
         product = Product.objects.get(code="A1")
-        response = self.client.post(f"/admin/production/product/{product.pk}/change/", {
+        response = self.client.post(f"/factory/product/{product.pk}/", {
             "code": product.code, "name": product.name, "stock": 321,
         })
         self.assertEqual(response.status_code, 302)
@@ -117,7 +117,7 @@ class EditorTests(TestCase):
         self.assertEqual(product.stock, 321)
         center = WorkCenter.objects.get(name="Литьё")
         op = center.operations.get()
-        response = self.client.post(f"/admin/production/workcenter/{center.pk}/change/", {
+        response = self.client.post(f"/factory/center/{center.pk}/", {
             "name": center.name, "capacity": 4200,
             "operations-TOTAL_FORMS": 1, "operations-INITIAL_FORMS": 1,
             "operations-0-id": op.pk, "operations-0-product": product.pk,
@@ -128,6 +128,104 @@ class EditorTests(TestCase):
         op.refresh_from_db()
         self.assertEqual(center.capacity, 4200)
         self.assertEqual(op.minutes, 1.25)
-        self.assertEqual(self.client.get("/admin/production/product/add/").status_code, 200)
-        self.assertEqual(self.client.get("/admin/auth/user/").status_code, 403)
-        self.assertEqual(self.client.get(f"/admin/production/product/{product.pk}/delete/").status_code, 403)
+        self.assertEqual(self.client.get("/factory/product/new/").status_code, 200)
+        self.assertEqual(self.client.get("/factory/center/new/").status_code, 200)
+        self.assertEqual(self.client.get("/admin/auth/user/").status_code, 302)
+        viewer = User.objects.create_user("viewer")
+        viewer.groups.add(Group.objects.get(name="Аналитик"))
+        self.client.force_login(viewer)
+        self.assertEqual(self.client.post("/factory/product/new/").status_code, 403)
+        self.assertEqual(self.client.get(f"/factory/center/{center.pk}/").status_code, 403)
+
+    def test_only_ordinary_accounts(self):
+        from django.contrib import admin
+        call_command("seed_factory")
+        manager = User.objects.create_user("manager", is_staff=True)
+        call_command("grant_accounts", manager.username)
+        self.assertFalse(manager.has_perm("auth.change_user"))
+        staff = User.objects.create_user("staff", is_staff=True)
+        editor = User.objects.create_user("privileged")
+        call_command("grant_editor",editor.username)
+        self.client.force_login(manager)
+        self.assertEqual(set(admin.site._registry), {User})
+        self.assertContains(self.client.get("/admin/"), "/admin/auth/user/")
+        for path in ["/admin/auth/group/","/admin/production/product/","/admin/production/workcenter/"]:
+            self.assertEqual(self.client.get(path).status_code,404)
+        for obj in [manager,staff,editor]:
+            self.assertNotEqual(self.client.get(f"/admin/auth/user/{obj.pk}/change/").status_code,200)
+            self.assertNotEqual(self.client.get(f"/admin/auth/user/{obj.pk}/password/").status_code,200)
+        response = self.client.post("/admin/auth/user/add/",dict(
+            username="ordinary", password1="Factory-Demo77!", password2="Factory-Demo77!",
+            usable_password="true", is_staff="on",is_superuser="on"))
+        self.assertEqual(response.status_code,302)
+        ordinary=User.objects.get(username="ordinary")
+        self.assertFalse(ordinary.is_staff or ordinary.is_superuser)
+        self.assertTrue(ordinary.groups.filter(name="Планировщик").exists())
+        url=f"/admin/auth/user/{ordinary.pk}/change/"
+        self.assertNotContains(self.client.get(url),'name="is_staff"')
+        response=self.client.post(url,dict(username="ordinary",first_name="Максим",
+            groups=[Group.objects.get(name="Редактор справочников").pk],is_superuser="on"))
+        self.assertEqual(response.status_code,302)
+        ordinary.refresh_from_db()
+        self.assertEqual(ordinary.first_name,"Максим")
+        self.assertFalse(ordinary.is_active or ordinary.is_superuser)
+        self.assertEqual(list(ordinary.groups.values_list("name",flat=True)),["Планировщик"])
+
+
+class ObjectiveTests(TestCase):
+    def test_objective_changes_plan_and_survives_copy(self):
+        from .forms import PlanForm, with_rates
+        from .models import Calculation
+
+        call_command("seed_factory")
+        user = User.objects.create_user("planner")
+        user.groups.add(Group.objects.get(name="Планировщик"))
+        self.client.force_login(user)
+        data = {f.name: f.value() if f.value() is not None else "" for f in PlanForm()}
+        data["horizon"] = 1
+        for penalty, expected in [(1032, 4000), (0, 2000)]:
+            data["penalty_a"] = penalty
+            response = self.client.post("/planning/", data, follow=True)
+            self.assertContains(response, "Целевая функция")
+            run = Calculation.objects.latest("pk")
+            self.assertEqual(run.result["runs"][0]["rows"][0]["plan"][0], expected)
+            self.assertEqual(run.inputs["problem"]["penalty"][0], penalty)
+            copy = self.client.get(f"/planning/{run.pk}/copy/")
+            self.assertEqual(copy.context["form"]["penalty_a"].value(), penalty)
+        legacy = {key: val for key, val in data.items()
+                  if not key.startswith(("cost_", "holding_", "penalty_"))}
+        self.assertEqual(with_rates(legacy, run.inputs["problem"])["penalty_a"], 0)
+        for invalid in ("-1", "NaN", "inf", ""):
+            self.assertFalse(PlanForm(dict(data, holding_b=invalid)).is_valid())
+
+
+class BuilderTests(TestCase):
+    def test_builder_flow(self):
+        from .models import Calculation, Product
+        call_command("seed_factory")
+        user = User.objects.create_user("model-owner")
+        user.groups.add(Group.objects.get(name="Планировщик"))
+        third = Product.objects.create(name="Лента", code="C1")
+        self.client.force_login(user)
+        response = self.client.get("/model/")
+        self.assertContains(response, "Конструктор модели")
+        data = response.context["model"]
+        self.assertEqual(len(data["items"]), 3)
+        data["items"][-1].update(demand="20", contract="20", batch="10")
+        result = self.client.post("/model/", data, content_type="application/json")
+        self.assertEqual(result.status_code, 200)
+        url = result.json()["url"]
+        self.assertContains(self.client.get(url), third.name)
+        saved = Calculation.objects.get()
+        self.assertEqual(saved.result["rows"][2]["made"], 20)
+        self.assertContains(self.client.get("/history/"), data["name"])
+        self.assertEqual(self.client.get(url+"export/").json()["inputs"]["model"], data)
+        self.assertEqual(self.client.get(url+"copy/", follow=True).context["model"], data)
+        data["items"][0]["batch"] = "0"
+        self.assertEqual(self.client.post("/model/",data,content_type="application/json").status_code,400)
+        self.assertEqual(Calculation.objects.count(),1)
+        other = User.objects.create_user("model-other")
+        other.groups.add(Group.objects.get(name="Планировщик"))
+        self.client.force_login(other)
+        for path in [url, url+"export/", url+"copy/", f"/model/{saved.pk}/"]:
+            self.assertEqual(self.client.get(path).status_code,404)

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ run.inputs.model.name }}{% endblock %}
+{% block content %}
+<div class="row" style="margin-bottom:16px"><a href="{% url 'history' %}?type=models">История моделей</a><a href="{% url 'dashboard' %}?run={{ run.pk }}#compare">Сравнить с цехом →</a></div>
+{% if run.inputs.experiment == "supply-v1" %}<p style="margin-bottom:12px"><a href="{% url 'experiment' %}">← Сравнить контрольные планы</a></p>{% endif %}
+<div class="row"><h1>{{ run.inputs.model.name }}</h1>
+<div class="actions"><a class="btn ghost" href="{% url 'export' run.pk %}">Скачать JSON</a>
+<a class="btn" href="{% url 'edit_model' run.pk %}">Изменить модель</a></div></div>
+<p>Расчёт № {{ run.pk }} · {{ run.created|date:"d.m.Y H:i" }} · {{ run.inputs.model.weeks }} нед. · заданный спрос</p>
+<section class="metric"><b>{{ report.goal }}</b><strong>{{ report.value|floatformat:"-6g" }}{% if run.inputs.model.goal == 'cost' or run.inputs.model.goal == 'profit' %} ₽{% endif %}</strong>
+<p>{% if report.solver == "simplex-bnb" %}Собственный симплекс-метод и метод ветвей и границ · Узлов поиска — {{ report.nodes }} · Симплексных шагов — {{ report.pivots }}.{% if report.seconds != None %} Время расчёта — {{ report.seconds }} с.{% endif %}{% else %}Архивный расчёт. Для проверки новым алгоритмом откройте модель и запустите расчёт повторно.{% endif %} Изменения в копии сохранятся отдельным расчётом.</p></section>
+<section><h2>План выпуска и продаж</h2>
+<p>Все количества указаны в штуках, кроме числа партий. Дефицит означает потерянные продажи за неделю.</p>
+<div class="scroll"><table><thead><tr><th>Неделя</th><th>Изделие</th><th>Партий</th><th>Выпуск</th><th>Продажи</th><th>Остаток</th><th>Дефицит</th></tr></thead>
+<tbody>{% for r in report.rows %}<tr><td>{{ r.week }}</td><td>{{ r.name }}</td><td>{{ r.batches }}</td><td><b>{{ r.made }}</b></td><td>{{ r.sold }}</td><td>{{ r.stock }}</td><td {% if r.lost %}class="loss"{% endif %}>{{ r.lost }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% if report.checks %}<section><h2>Проверка ограничений</h2><p>Для ресурсов указан расход, для материалов — остаток после выпуска. Отмечены ограничения без запаса.</p>
+<div class="scroll"><table><thead><tr><th>Неделя</th><th>Ограничение</th><th>План</th><th>Условие</th><th>Граница</th><th></th></tr></thead>
+<tbody>{% for r in report.checks %}<tr><td>{{ r.week }}</td><td>{{ r.name }}</td><td>{{ r.actual }}</td><td>{{ r.sign }}</td><td>{{ r.bound }}</td><td>{% if r.actual == r.bound %}<span class="badge">На границе</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Данные цеха{% endblock %}
+{% block content %}
+<a href="{% url 'dashboard' %}#factory">← Цех</a>
+<section style="max-width:780px">
+<h1>{% if editing %}Изменить{% else %}Добавить{% endif %} {% if product %}изделие{% else %}участок{% endif %}</h1>
+<p>Изменения попадут в новые модели. Сохранённые расчёты останутся прежними.</p>
+<form method="post">{% csrf_token %}
+{{ form.non_field_errors }}
+<div class="fields">{% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div>
+{% if operations != None %}
+<hr><h2>Нормы времени</h2>
+<p>Для новой операции заполните свободную строку. Если операция не нужна, оставьте строку пустой.</p>
+{{ operations.management_form }}{{ operations.non_form_errors }}
+{% for op in operations %}
+{{ op.non_field_errors }}{% for h in op.hidden_fields %}{{ h }}{{ h.errors }}{% endfor %}
+<div class="fields">{% for field in op.visible_fields %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div>
+{% endfor %}
+{% endif %}
+<hr><div class="row"><a href="{% url 'dashboard' %}#factory">Отмена</a><button>Сохранить</button></div>
+</form></section>
+{% endblock %}

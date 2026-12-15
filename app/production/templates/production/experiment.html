@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Склад и поставки{% endblock %}
+{% block content %}
+<style>
+.bars{display:grid;grid-template-columns:minmax(245px,1fr) 1.5fr auto;align-items:center;gap:18px;margin:18px 0}
+.track{background:#edf1f8;border-radius:4px;overflow:hidden}
+.track i{display:block;height:18px;background:#4868db}
+.track .top{background:#007562}
+@media(max-width:750px){.bars{grid-template-columns:1fr auto;gap:6px}.bars .track{grid-row:2;grid-column:1/-1}}
+</style>
+<a href="{% url 'history' %}?type=models">← История моделей</a>
+<h1 style="margin-top:16px">Как подготовиться к пику спроса</h1>
+{% if plans %}
+<p>4 недели · 16 000 лампочек и 6 800 светильников. На последней неделе спрос на светильники растёт с 1 600 до 2 000 шт. Договоры обязательны во всех планах.</p>
+<section><h2>Прибыль до постоянных расходов</h2>
+<p>Зелёным отмечен лучший из сохранённых вариантов. Длина полосы отсчитывается от нуля.</p>
+{% for p in plans %}<div class="bars"><a href="{% url 'result' p.pk %}">{{ p.name }}</a>
+<div class="track"><i {% if not p.gap %}class="top"{% endif %} style="width:{{ p.width }}%"></i></div>
+<b>{{ p.value|floatformat:"2g" }} ₽</b></div>{% endfor %}
+</section>
+<section><h2>Продажи и дефицит за четыре недели</h2>
+<div class="scroll"><table><thead><tr><th>Расчёт</th><th>Продано A1</th><th>Продано B1</th><th>Дефицит A1</th><th>Дефицит B1</th><th>Отставание от лучшего</th></tr></thead>
+<tbody>{% for p in plans %}<tr><td><a href="{% url 'result' p.pk %}">№ {{ p.pk }} · {{ p.name|slice:":2" }}</a></td>
+{% for x in p.totals %}<td>{{ x.sold|floatformat:"0g" }}</td>{% endfor %}
+{% for x in p.totals %}<td {% if x.lost %}class="loss"{% endif %}>{{ x.lost|floatformat:"0g" }}</td>{% endfor %}
+<td>{{ p.gap|floatformat:"2g" }} ₽</td></tr>{% endfor %}</tbody></table></div>
+<p>A1 — лампочки, B1 — светильники. Непокрытый спрос теряется в конце недели. Выберите название плана, чтобы проверить выпуск и ограничения.</p>
+</section>
+<section><h2>Что меняется в эксперименте</h2>
+<p><b>01 и 02 · Склад.</b> В первом случае остатки готовой продукции запрещены. Во втором можно перенести до 2 000 лампочек и 1 000 светильников на следующую неделю. Хранение платное.</p>
+<p><b>02 и 03 · Срок поставки.</b> На старте есть 16 500 модулей, из них 500 в резерве. На один светильник нужно четыре модуля. До поставки можно изготовить 4 000 светильников при спросе 4 800 за первые три недели. Партия из 11 200 модулей поступает в начале третьей или четвёртой недели.</p>
+<p><b>04 · Срыв поставки.</b> До конца периода поступлений нет. Имеющихся модулей хватает только на поставки по договорам.</p>
+<p><small>Нормы и цены во всех вариантах одинаковые. Это расчёт по учебным ставкам без стоимости изменения инфраструктуры и срочной доставки.</small></p></section>
+{% else %}<section>Контрольных планов нет. <a href="{% url 'history' %}?type=models">Вернуться к истории</a></section>{% endif %}
+{% endblock %}

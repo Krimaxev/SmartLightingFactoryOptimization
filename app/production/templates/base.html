@@ -9,9 +9,10 @@
 <div class="links">
 {% with here=request.resolver_match.url_name %}
 <a href="{% url 'dashboard' %}" {% if here == 'dashboard' %}aria-current="page"{% endif %}>Цех</a>
-<a href="{% url 'planning' %}" {% if here == 'planning' or here == 'copy' %}aria-current="page"{% endif %}>Планирование</a>
-<a href="{% url 'history' %}" {% if here == 'history' or here == 'result' %}aria-current="page"{% endif %}>История</a>
-{% if user.is_staff %}<a href="{% url 'admin:index' %}">Управление</a>{% endif %}
+<a href="{% url 'builder' %}" {% if here == 'builder' or here == 'edit_model' %}aria-current="page"{% endif %}>Конструктор</a>
+<a href="{% url 'planning' %}" {% if here == 'planning' or here == 'copy' %}aria-current="page"{% endif %}>Сценарии спроса</a>
+<a href="{% url 'history' %}{% if here == 'builder' or here == 'edit_model' or run.inputs.kind == 'milp' %}?type=models{% elif here == 'planning' or here == 'copy' or here == 'result' %}?type=scenarios{% elif here == 'history' %}?type={{ tab }}{% endif %}" {% if here == 'history' or here == 'result' %}aria-current="page"{% endif %}>История</a>
+{% if user.is_staff %}<a href="{% url 'admin:auth_user_changelist' %}">Пользователи</a>{% endif %}
 {% endwith %}</div>
 <form class="profile" method="post" action="{% url 'logout' %}">{% csrf_token %}<span>{{ user.username }}</span><button class="ghost">Выйти</button></form>
 {% endif %}</nav></header>

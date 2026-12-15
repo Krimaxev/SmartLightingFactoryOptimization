@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
+<div class="row" style="margin-bottom:16px"><a href="{% url 'history' %}?type=scenarios">История сценариев</a><a href="{% url 'dashboard' %}?run={{ run.pk }}#compare">Сравнить с цехом →</a></div>
 <div class="row"><h1>Расчёт № {{ run.pk }}</h1><div class="actions">
 <a class="btn ghost" href="{% url 'export' run.pk %}">Скачать JSON</a>
 <a class="btn" href="{% url 'copy' run.pk %}">Изменить параметры</a></div></div>
@@ -7,6 +8,13 @@
 <details><summary>Исходные данные</summary><section class="scroll">
 <p>Пик возможен · {{ labels.peak|lower }}. Договоры — {{ run.inputs.form.contract_a }} A1 и {{ run.inputs.form.contract_b }} B1 в неделю.</p>
 <p>Начальные остатки — {{ run.inputs.form.stock_a }} A1 и {{ run.inputs.form.stock_b }} B1. Модули B1 — {{ run.inputs.form.modules }} шт., резерв — {{ run.inputs.form.reserve }} шт.</p>
+<h3>Целевая функция · ставки на единицу</h3>
+{% with p=run.inputs.problem %}
+<table><tr><th>Статья</th><th>Лампочка</th><th>Светильник</th></tr>
+<tr><td>Выпуск, ₽</td><td>{{ p.cost.0 }}</td><td>{{ p.cost.1 }}</td></tr>
+<tr><td>Хранение, ₽/нед.</td><td>{{ p.holding.0 }}</td><td>{{ p.holding.1 }}</td></tr>
+<tr><td>Потерянная продажа, ₽</td><td>{{ p.penalty.0 }}</td><td>{{ p.penalty.1 }}</td></tr></table>
+{% endwith %}
 <table><tr><th>Спрос с договорами</th><th>A1</th><th>B1</th><th>Вероятность в последнюю неделю</th></tr>
 {% with last=run.inputs.problem.weeks|last %}{% for prob,pair in last.demand %}<tr><td>{{ forloop.counter }}</td><td>{{ pair.0 }}</td><td>{{ pair.1 }}</td><td>{{ prob }}</td></tr>{% endfor %}{% endwith %}</table>
 </section></details>

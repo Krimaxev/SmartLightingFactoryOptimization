@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Подтверждение удаления{% endblock %}
+{% block content %}
+<section style="max-width:660px;margin:6vh auto">
+<span class="badge">{{ section }}{% if goal %} · {{ goal }}{% endif %}</span>
+<h1 style="margin-top:16px">{% if count == 1 %}Удалить расчёт № {{ ids.0 }}?{% else %}Очистить историю?{% endif %}</h1>
+<p>Будет удалено расчётов — <b>{{ count }}</b>. Номера записей — {{ ids|join:", " }}{% if more %} и ещё {{ more }}{% endif %}.</p>
+<p>Параметры и результаты этих запусков будут удалены без возможности восстановления в приложении. Справочники цеха и расчёты других пользователей сохранятся.</p>
+<hr>
+<form method="post" class="row">{% csrf_token %}
+<input type="hidden" name="token" value="{{ token }}">
+<a href="{{ back }}" class="btn ghost">Отмена</a>
+<button style="background:#ab3026">Подтвердить удаление</button>
+</form>
+</section>
+{% endblock %}

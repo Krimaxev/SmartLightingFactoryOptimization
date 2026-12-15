@@ -1,14 +1,40 @@
 {% extends "base.html" %}
+{% block title %}Цех и расчёты{% endblock %}
 {% block content %}
-<div class="row"><h1>Производственные данные</h1><a class="btn" href="/planning/">Рассчитать план</a></div><p>Нормативы участков и остатки, которые используются при новом расчёте.</p><hr>
-<h2>Остатки готовой продукции</h2>
+<div class="row"><h1>Цех и расчёты</h1>
+<div class="actions"><a class="btn ghost" href="{% url 'planning' %}">Сценарии спроса</a>
+<a class="btn" href="{% url 'builder' %}">Создать модель по данным цеха</a></div></div>
+<p>Новая модель получает из цеха изделия, остатки, мощности и нормы времени. Партии, спрос, материалы и ставки можно менять в конструкторе. Расчёт прогнозирует выпуск и не списывает складские остатки.</p>
+{% if selected %}
+<section id="compare">
+<div class="row"><span class="badge">{% if latest %}Последний расчёт{% else %}Выбранный расчёт{% endif %} № {{ selected.pk }} · {{ selected.created|date:"d.m.Y H:i" }}</span>
+<a href="{% url 'history' %}?type={{ kind }}">Выбрать другой расчёт →</a></div>
+<h2 style="margin-top:16px">{{ label }} · {{ weeks }} нед.</h2>
+{% if kind == "scenarios" %}<p>Показана выбранная ветвь спроса для базовой стратегии. При отсутствии плана прогноз не выводится.</p>{% endif %}
+<div class="scroll"><table><thead><tr><th>Изделие</th><th>В цехе сейчас</th><th>На старте расчёта</th><th>Выпуск за период</th><th>Продажи за период</th><th>Остаток к концу плана</th></tr></thead>
+<tbody>{% for name,now,initial,made,sold,end in comparison %}<tr><td>{{ name }}</td><td>{{ now|default_if_none:"—" }}</td>
+<td>{{ initial }} {% if now != None and now != initial %}<span class="badge">Отличается</span>{% endif %}</td>
+<td>{{ made|default_if_none:"—" }}</td><td>{{ sold|default_if_none:"—" }}</td><td>{{ end|default_if_none:"—" }}</td></tr>{% endfor %}</tbody></table></div>
+<p><small>Количество в штуках. Остаток к концу плана = запас на старте расчёта + выпуск за период − продажи за период. Прочерк в данных цеха означает, что точного совпадения в справочнике нет.</small></p>
+{% if details %}<details><summary>Сравнить мощности и нормы времени</summary>
+<p>Фонд цеха указан в минутах за неделю, норма — в минутах на изделие. При изменении единиц в модели сравните их перед расчётом.</p>
+<div class="scroll"><table><thead><tr><th>Ресурс</th><th>Фонд сейчас</th><th>Фонд в расчёте</th><th>Изделие</th><th>Норма сейчас</th><th>Норма в расчёте</th></tr></thead>
+<tbody>{% for name,now,cap,item,current,rate in details %}<tr><td>{{ name }}</td><td>{{ now|default_if_none:"—" }}</td><td>{{ cap }}</td><td>{{ item }}</td><td>{{ current|default_if_none:"—" }}</td><td>{{ rate }}</td></tr>{% endfor %}</tbody></table></div></details>{% endif %}
+<hr><div class="row"><a href="{% url 'result' selected.pk %}">Открыть расчёт № {{ selected.pk }}</a>
+{% if kind == "models" %}<a href="{% url 'edit_model' selected.pk %}">Копировать с прежними нормативами</a>{% else %}<a href="{% url 'copy' selected.pk %}">Повторить с текущими мощностями</a>{% endif %}</div>
+</section>
+{% else %}<section><h2>Пока нет расчётов</h2>После первого запуска здесь появится сравнение прогноза с данными цеха.</section>{% endif %}
+<hr><div class="row" id="factory"><h2>Остатки готовой продукции</h2>
+{% if perms.production.add_product %}<a class="btn ghost" href="{% url 'factory_new' 'product' %}">+ Изделие</a>{% endif %}</div>
+{% for message in messages %}<p role="status">{{ message }}</p>{% endfor %}
 <div class="items">{% for product in products %}
-<section><span class="badge">{{ product.code }}</span> · {{ product.name }}<strong>{{ product.stock }} шт.</strong></section>
+<section><span class="badge">{{ product.code }}</span> · {{ product.name }}<strong>{{ product.stock }} шт.</strong>{% if perms.production.change_product %}<a href="{% url 'factory_edit' 'product' product.pk %}">Изменить изделие</a>{% endif %}</section>
 {% empty %}<p>Справочник изделий пока пуст.</p>{% endfor %}</div>
-<hr><h2>Мощности и нормы времени</h2>
+<hr><div class="row"><h2>Мощности и нормы времени</h2>
+{% if perms.production.add_workcenter and perms.production.add_operation %}<a class="btn ghost" href="{% url 'factory_new' 'center' %}">+ Участок</a>{% endif %}</div>
 {% if rows %}<section class="scroll"><table><thead><tr><th>Участок</th><th>Минут в неделю</th>
 {% for product in products %}<th>{{ product.code }}, мин/шт.</th>{% endfor %}</tr></thead>
-<tbody>{% for center,rates in rows %}<tr><td>{{ center.name }}</td><td>{{ center.capacity }}</td>
+<tbody>{% for center,rates in rows %}<tr><td>{{ center.name }}{% if perms.production.change_workcenter and perms.production.change_operation and perms.production.add_operation %}<br><a href="{% url 'factory_edit' 'center' center.pk %}">Изменить нормы</a>{% endif %}</td><td>{{ center.capacity }}</td>
 {% for rate in rates %}<td>{{ rate|default_if_none:"—" }}</td>{% endfor %}</tr>{% endfor %}
 </tbody></table></section><p><small>Прочерк означает, что для изделия на этом участке нет назначенной операции.</small></p>
 {% else %}<p>Участки ещё не добавлены.</p>{% endif %}

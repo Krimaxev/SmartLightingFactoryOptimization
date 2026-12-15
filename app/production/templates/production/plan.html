@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Планирование выпуска{% endblock %}
 {% block content %}
-<div class="row"><h1>Планирование выпуска</h1><a href="{% url 'history' %}">История расчётов →</a></div>
+<div class="row"><h1>Планирование выпуска</h1><a href="{% url 'history' %}?type=scenarios">История сценариев →</a></div>
 {% if missing %}Добавьте изделия A1 и B1 в справочник цеха.{% else %}
 <p>Сравните затраты на выпуск при допустимом дефиците и при полном покрытии спроса.</p>
 {% if copy_id %}<div class="strip">Копия расчёта № {{ copy_id }}. Измените параметры и сохраните новый результат. Исходный расчёт останется в истории.</div>{% endif %}
@@ -20,7 +20,17 @@
 <div class="fields">{% include "production/field.html" with f=form.low_a %}{% include "production/field.html" with f=form.low_b %}{% include "production/field.html" with f=form.mid_a %}{% include "production/field.html" with f=form.mid_b %}{% include "production/field.html" with f=form.high_a %}{% include "production/field.html" with f=form.high_b %}</div>
 <hr><h3>Вероятности спроса</h3><div class="fields">{% include "production/field.html" with f=form.low_pct %}{% include "production/field.html" with f=form.high_pct %}</div>
 <p id="prob" aria-live="polite">Остальная вероятность приходится на средний спрос.</p></section>
-<section><h2><span class="num">04</span>Закупка модулей B1</h2>
+<section><h2><span class="num">04</span>Целевая функция</h2>
+<p>Минимизируем сумму затрат на выпуск, хранение остатков и потерь от неудовлетворённого розничного спроса за все недели.</p>
+<p>Все ставки задаются за единицу. Ноль исключает статью из расчёта для выбранного изделия. Договоры остаются обязательными.</p>
+<div class="fields">
+{% include "production/field.html" with f=form.cost_a %}{% include "production/field.html" with f=form.cost_b %}
+{% include "production/field.html" with f=form.holding_a %}{% include "production/field.html" with f=form.holding_b %}
+{% include "production/field.html" with f=form.penalty_a %}{% include "production/field.html" with f=form.penalty_b %}
+</div>
+<p><small>Ставки независимы. При изменении стоимости выпуска проверьте хранение отдельно. В примере оно равно 0,3% стоимости выпуска за неделю.</small></p>
+</section>
+<section><h2><span class="num">05</span>Закупка модулей B1</h2>
 <p>По четыре модуля на светильник. Потребность проверяется после расчёта плана.</p>
 <div class="fields">{% include "production/field.html" with f=form.lead %}{% include "production/field.html" with f=form.modules %}{% include "production/field.html" with f=form.reserve %}{% include "production/field.html" with f=form.arrivals %}</div></section>
 </form></div>

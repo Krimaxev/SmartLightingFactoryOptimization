@@ -1,5 +1,41 @@
 from django import forms
 
+from costs import holding_rate
+from economics import direct, net_b2c
+
+
+DEFAULT_RATES = {
+    "cost": direct,
+    "holding": tuple(round(x * holding_rate, 6) for x in direct),
+    "penalty": net_b2c,
+}
+
+
+def with_rates(values, problem=None):
+    """Переносим ставки из снимка модели в старых расчётах без этих полей."""
+    if not isinstance(values, dict):
+        raise ValueError
+    keys = {f"{name}_{code}" for name in DEFAULT_RATES for code in "ab"}
+    if keys.intersection(values):
+        return values.copy()
+    rates = DEFAULT_RATES if problem is None else problem
+    if not isinstance(rates, dict):
+        raise ValueError
+    result = values.copy()
+    for name in DEFAULT_RATES:
+        pair = rates[name]
+        if not isinstance(pair, (tuple, list)) or len(pair) != 2:
+            raise ValueError
+        for code, value in zip("ab", pair):
+            result[f"{name}_{code}"] = value
+    return result
+
+
+def rate(label, name, index):
+    return forms.FloatField(label=label, initial=DEFAULT_RATES[name][index],
+                            min_value=0, max_value=1_000_000_000)
+
+
 
 def quantity(label, default, step=1, maximum=1000000):
     return forms.IntegerField(
@@ -49,6 +85,13 @@ class PlanForm(forms.Form):
         label="Низкий, %", initial=20, min_value=1, max_value=98
     )
     high_pct = forms.IntegerField(label="Пик, %", initial=20, min_value=1, max_value=98)
+    cost_a = rate("Выпуск лампочки, ₽", "cost", 0)
+    cost_b = rate("Выпуск светильника, ₽", "cost", 1)
+    holding_a = rate("Хранение лампочки, ₽/нед.", "holding", 0)
+    holding_b = rate("Хранение светильника, ₽/нед.", "holding", 1)
+    penalty_a = rate("Потерянная продажа лампочки, ₽", "penalty", 0)
+    penalty_b = rate("Потерянная продажа светильника, ₽", "penalty", 1)
+
     lead = quantity("Срок поставки, недель", 4, maximum=12)
     modules = quantity("Модули B1 на складе", 30000)
     reserve = quantity("Страховой запас модулей", 500)

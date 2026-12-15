@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Конструктор модели{% endblock %}
+{% block content %}
+<div class="row" style="margin-bottom:16px"><a href="{% url 'history' %}?type=models">История моделей</a><small>Новая модель получает данные цеха. При повторе сохраняются параметры исходного расчёта.</small></div>
+<style>
+#studio section{scroll-margin:18px}
+#studio .scroll{margin:14px 0}
+#studio td,#studio th{padding:8px 6px;white-space:normal;vertical-align:middle}
+#studio td input,#studio td select{width:100%;min-width:93px;padding:8px}
+#studio td input[type=text]{min-width:116px}
+#studio td:first-child{min-width:186px;max-width:250px;overflow-wrap:anywhere;position:sticky;left:0;background:white}
+#studio th{min-width:96px;max-width:210px;overflow-wrap:anywhere}
+#studio .ghost{padding:7px 12px;font-size:14px}
+#studio .bar{position:sticky;bottom:0;z-index:2;background:#172944;color:white;padding:14px 20px;border-radius:12px;margin-top:24px}
+#studio .bar button{background:white;color:var(--blue)}
+#studio .bar #error{color:#ffcf90;max-width:660px}
+#studio .formula{margin-top:16px;background:var(--light);padding:15px 18px;border-radius:10px;overflow-wrap:anywhere}
+#studio .formula div+div{margin-top:6px}
+#studio .jump{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px}
+#studio .jump a{font-size:14px}
+#studio #goal{min-width:225px}
+#studio [hidden]{display:none}
+#studio .badge{margin-right:9px}
+</style>
+<div class="row"><h1>Конструктор модели</h1><a href="{% url 'planning' %}">Сценарии спроса A1 и B1 →</a></div>
+<p>Оптимизация при известном спросе. Изменения остаются внутри модели и не меняют справочники цеха.</p>
+{{ model|json_script:"model-data" }}
+<form id="studio">{% csrf_token %}
+<noscript>Включите JavaScript для редактирования таблиц.</noscript>
+<section>
+<div class="row"><label>Название <input id="model-name" required maxlength="120"></label>
+<label>Недель <input id="weeks" type="number" min="1" max="52" required style="width:76px"></label>
+<button type="button" class="ghost" id="blank">Начать с нуля</button>
+<button type="button" class="ghost" id="save">Скачать модель</button>
+<button type="button" class="ghost" id="load">Открыть JSON</button>
+<input type="file" id="file" accept=".json" hidden></div>
+<div class="jump"><a href="#items">01 Изделия</a><a href="#objective">02 Цель</a><a href="#resources">03 Ресурсы</a><a href="#materials">04 Комплектующие</a><a href="#rules">05 Ограничения</a></div>
+</section>
+<section id="items"><h2><span class="badge">01</span>Изделия и спрос</h2>
+<p>Спрос включает договоры. Договор — минимальная отгрузка. Склад — максимальный остаток в конце недели. Партия задаёт кратность выпуска.</p>
+<p><b>По неделям</b> · Введите одно число на весь период или ряд через «;». Например, 100; 100; 150; 200. Это работает для партий, склада, спроса, договоров, мощностей и поступлений.</p>
+<div class="scroll"></div><button type="button" class="ghost" data-add="items">+ Изделие</button></section>
+<section id="objective"><div class="row"><h2><span class="badge">02</span>Целевая функция</h2>
+<select id="goal" aria-label="Критерий оптимизации"><option value="cost">Минимум затрат</option><option value="profit">Максимум прибыли</option><option value="min">Своя функция · минимум</option><option value="max">Своя функция · максимум</option></select></div>
+<p id="explain"></p><div class="scroll"></div>
+<div id="formula" class="formula"></div>
+</section>
+<section id="resources"><h2><span class="badge">03</span>Ресурсы</h2>
+<p>Недельный фонд и расход на единицу выпуска. Можно задать минуты оборудования, часы труда или бюджет. Используйте одну единицу измерения в пределах строки.</p>
+<div class="scroll"></div><button type="button" class="ghost" data-add="resources">+ Ресурс</button></section>
+<section id="materials"><h2><span class="badge">04</span>Комплектующие и сырьё</h2>
+<p>Задайте остаток на начало периода, минимальный резерв, поступления в начале каждой недели и расход на изделие. Неиспользованный запас переходит на следующую неделю.</p>
+<div class="scroll"></div><button type="button" class="ghost" data-add="materials">+ Материал</button></section>
+<section id="rules"><h2><span class="badge">05</span>Свои ограничения</h2>
+<p>Выберите показатель и задайте коэффициенты изделий. Для общего склада выберите «Остаток», «Каждую неделю», знак ≤, вместимость и объём единицы каждого изделия. Для соотношений допускаются отрицательные коэффициенты.</p>
+<div class="scroll"></div><button type="button" class="ghost" data-add="rules">+ Ограничение</button></section>
+<div class="row bar"><span id="count"></span><span id="error" role="alert"></span><button id="submit">Рассчитать и сохранить →</button></div>
+</form>
+<script>{% include "production/builder.js" %}</script>
+{% endblock %}

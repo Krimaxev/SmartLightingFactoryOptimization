@@ -3,9 +3,8 @@
 from dataclasses import asdict
 from time import perf_counter
 
-from economics import direct, net_b2c
-from costs import holding_rate
-from optimization.bellman import InventoryDP, restore
+from optimization.bellman import restore
+from optimization.api import solve_scenarios
 from optimization.model import PlanningProblem, SolveParams, Week
 from .models import WorkCenter
 
@@ -44,9 +43,9 @@ def prepare(data):
         tuple(weeks),
         (data["stock_a"], data["stock_b"]),
         (2000, 1000),
-        direct,
-        tuple(x * holding_rate for x in direct),
-        net_b2c,
+        cost=(data["cost_a"], data["cost_b"]),
+        holding=(data["holding_a"], data["holding_b"]),
+        penalty=(data["penalty_a"], data["penalty_b"]),
     )
     return problem, names, path
 
@@ -103,7 +102,7 @@ def compare(data):
     step = (100, 50)
     for label, guaranteed, minimax in modes:
         start = perf_counter()
-        r = InventoryDP().solve(problem, SolveParams(guaranteed, step, minimax))
+        r = solve_scenarios(problem, SolveParams(guaranteed, step, minimax))
         run = dict(
             label=label,
             seconds=round(perf_counter() - start, 4),
