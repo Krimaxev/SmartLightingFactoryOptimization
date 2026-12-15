@@ -1,0 +1,110 @@
+{
+  "goal": "profit",
+  "name": "Консервативный сценарий",
+  "items": [
+    {
+      "cost": 338,
+      "fine": 0,
+      "name": "A1 · Лампочка E27 · 9 Вт",
+      "batch": "100",
+      "limit": "2000",
+      "price": 1032,
+      "demand": "4000",
+      "holding": 1.014,
+      "initial": 0,
+      "penalty": 1032,
+      "weights": [
+        338,
+        0,
+        1.014,
+        1032,
+        0
+      ],
+      "contract": "2000"
+    },
+    {
+      "cost": 1749,
+      "fine": 0,
+      "name": "B1 · Светильник · 36 Вт",
+      "batch": "50",
+      "limit": "1000",
+      "price": 4142,
+      "demand": "1600",
+      "holding": 5.247,
+      "initial": 0,
+      "penalty": 4142,
+      "weights": [
+        1749,
+        0,
+        5.247,
+        4142,
+        0
+      ],
+      "contract": "1000"
+    }
+  ],
+  "rules": [],
+  "weeks": 4,
+  "materials": [
+    {
+      "name": "Модули B1, шт.",
+      "rates": [
+        0,
+        4
+      ],
+      "values": "0",
+      "initial": 30000,
+      "reserve": 500
+    }
+  ],
+  "resources": [
+    {
+      "name": "Литьё",
+      "rates": [
+        0.8,
+        0
+      ],
+      "values": "4320"
+    },
+    {
+      "name": "Лазерная резка",
+      "rates": [
+        0,
+        2
+      ],
+      "values": "4320"
+    },
+    {
+      "name": "Гибка",
+      "rates": [
+        0,
+        1.5
+      ],
+      "values": "4320"
+    },
+    {
+      "name": "Сборка",
+      "rates": [
+        3,
+        8
+      ],
+      "values": "25920"
+    },
+    {
+      "name": "Тестирование",
+      "rates": [
+        1,
+        3
+      ],
+      "values": "12960"
+    },
+    {
+      "name": "Упаковка",
+      "rates": [
+        1,
+        2
+      ],
+      "values": "8640"
+    }
+  ]
+}
